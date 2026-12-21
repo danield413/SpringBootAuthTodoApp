@@ -22,4 +22,10 @@ public class Tarea {
     public void setTitulo(String titulo) { this.titulo = titulo; }
     public boolean isCompletada() { return completada; }
     public void setCompletada(boolean completada) { this.completada = completada; }
+
+    // Relaciones
+    @ManyToOne
+    private Usuario usuario;
+
+    public void setUsuario(Usuario usuario) { this.usuario = usuario; }
 }
