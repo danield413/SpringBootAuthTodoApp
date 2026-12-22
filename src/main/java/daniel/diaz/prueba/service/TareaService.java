@@ -2,16 +2,19 @@ package daniel.diaz.prueba.service;
 
 import java.util.List;
 
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import daniel.diaz.prueba.dto.TareaRequest;
 import daniel.diaz.prueba.dto.TareaResponse;
+import daniel.diaz.prueba.model.Prioridad;
 import daniel.diaz.prueba.model.Tarea;
 import daniel.diaz.prueba.model.Usuario;
 import daniel.diaz.prueba.repository.TareaRepository;
 import daniel.diaz.prueba.repository.UsuarioRepository;
+import org.springframework.data.domain.Pageable;
 
 @Service
 public class TareaService {
@@ -23,12 +26,8 @@ public class TareaService {
         this.usuarioRepositorio = usuarioRepositorio;
     }
 
-    public List<TareaResponse> listar(Boolean completada) {
-        List<Tarea> tareas = (completada == null)
-                ? repositorio.findAll()
-                : repositorio.findByCompletada(completada);
-
-        return tareas.stream().map(TareaResponse::convertir).toList();
+    public Page<TareaResponse> listar(Boolean completada, Prioridad prioridad, Pageable pageable) {
+        return repositorio.filtrar(completada, prioridad, pageable).map(TareaResponse::convertir);
     }
 
     public TareaResponse obtener(Long id) {
@@ -60,6 +59,8 @@ public class TareaService {
     private TareaResponse guardar(Tarea tarea, TareaRequest datos) {
         tarea.setTitulo(datos.titulo());
         tarea.setCompletada(datos.completada());
+        tarea.setPrioridad(datos.prioridad() == null ? Prioridad.MEDIA : datos.prioridad());
+        tarea.setFechaLimite(datos.fechaLimite());
         return TareaResponse.convertir(repositorio.save(tarea));
     }
 
@@ -77,7 +78,8 @@ public class TareaService {
         if (completada == null) {
             return repositorio.findByUsuarioId(usuarioId).stream().map(TareaResponse::convertir).toList();
         }
-        return repositorio.findByUsuarioIdAndCompletada(usuarioId, completada).stream().map(TareaResponse::convertir).toList();
+        return repositorio.findByUsuarioIdAndCompletada(usuarioId, completada).stream().map(TareaResponse::convertir)
+                .toList();
     }
 
     private Usuario buscarUsuario(Long id) {

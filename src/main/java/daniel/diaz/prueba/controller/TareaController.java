@@ -2,6 +2,9 @@ package daniel.diaz.prueba.controller;
 
 import java.util.List;
 
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.data.web.PagedModel;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -15,9 +18,13 @@ import org.springframework.web.bind.annotation.RestController;
 
 import daniel.diaz.prueba.dto.TareaRequest;
 import daniel.diaz.prueba.dto.TareaResponse;
+import daniel.diaz.prueba.model.Prioridad;
 import daniel.diaz.prueba.service.TareaService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
+@Tag(name = "Tareas", description = "Gestión de tareas")
 @RestController
 public class TareaController {
 
@@ -27,9 +34,14 @@ public class TareaController {
         this.tareaService = tareaService;
     }
 
+
     @GetMapping("/tareas")
-    public List<TareaResponse> listar(@RequestParam(required = false) Boolean completada) {
-        return tareaService.listar(completada);
+    @Operation(summary = "Lista tareas con filtros y paginación")
+    public PagedModel<TareaResponse> listar(
+            @RequestParam(required = false) Boolean completada,
+            @RequestParam(required = false) Prioridad prioridad,
+            @PageableDefault(size = 10, sort = "id") Pageable pageable) {
+        return new PagedModel<>(tareaService.listar(completada, prioridad, pageable));
     }
 
     @PostMapping("/tareas")
