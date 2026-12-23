@@ -1,12 +1,10 @@
 package daniel.diaz.prueba.controller;
 
-import java.util.List;
-
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -15,12 +13,16 @@ import org.springframework.web.bind.annotation.RestController;
 
 import daniel.diaz.prueba.dto.UsuarioRequest;
 import daniel.diaz.prueba.dto.UsuarioResponse;
+import daniel.diaz.prueba.security.UsuarioActual;
 import daniel.diaz.prueba.service.UsuarioService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
+@Tag(name = "Usuarios", description = "Perfil del usuario autenticado")
 @RestController
-@RequestMapping("/usuarios")
+@RequestMapping("/usuarios/me")
 public class UsuarioController {
+
     private final UsuarioService usuarioService;
 
     public UsuarioController(UsuarioService usuarioService) {
@@ -28,28 +30,19 @@ public class UsuarioController {
     }
 
     @GetMapping
-    public List<UsuarioResponse> listar() {
-        return usuarioService.listar();
+    public UsuarioResponse perfil(@AuthenticationPrincipal Jwt jwt) {
+        return usuarioService.obtener(UsuarioActual.id(jwt));
     }
 
-    @GetMapping("/{id}")
-    public UsuarioResponse obtener(@PathVariable Long id) {
-        return usuarioService.obtener(id);
+    @PutMapping
+    public UsuarioResponse actualizar(@AuthenticationPrincipal Jwt jwt,
+            @Valid @RequestBody UsuarioRequest datos) {
+        return usuarioService.actualizar(UsuarioActual.id(jwt), datos);
     }
 
-    @PostMapping
-    public UsuarioResponse crear(@Valid @RequestBody UsuarioRequest datos) {
-        return usuarioService.crear(datos);
-    }
-
-    @PutMapping("/{id}")
-    public UsuarioResponse actualizar(@PathVariable Long id, @Valid @RequestBody UsuarioRequest datos) {
-        return usuarioService.actualizar(id, datos);
-    }
-
-    @DeleteMapping("/{id}")
+    @DeleteMapping
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void borrar(@PathVariable Long id) {
-        usuarioService.borrar(id);
+    public void borrar(@AuthenticationPrincipal Jwt jwt) {
+        usuarioService.borrar(UsuarioActual.id(jwt));
     }
 }

@@ -1,7 +1,6 @@
 package daniel.diaz.prueba.config;
 
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
-import com.nimbusds.jose.proc.SecurityContext;
 
 import java.util.Base64;
 

@@ -1,7 +1,5 @@
 package daniel.diaz.prueba.service;
 
-import java.util.List;
-
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -11,43 +9,45 @@ import daniel.diaz.prueba.dto.TareaRequest;
 import daniel.diaz.prueba.dto.TareaResponse;
 import daniel.diaz.prueba.model.Prioridad;
 import daniel.diaz.prueba.model.Tarea;
-import daniel.diaz.prueba.model.Usuario;
 import daniel.diaz.prueba.repository.TareaRepository;
-import daniel.diaz.prueba.repository.UsuarioRepository;
 import org.springframework.data.domain.Pageable;
 
 @Service
 public class TareaService {
     private final TareaRepository repositorio;
-    private final UsuarioRepository usuarioRepositorio;
+    private final UsuarioService usuarioService;
 
-    public TareaService(TareaRepository repositorio, UsuarioRepository usuarioRepositorio) {
+    public TareaService(TareaRepository repositorio, UsuarioService usuarioService) {
         this.repositorio = repositorio;
-        this.usuarioRepositorio = usuarioRepositorio;
+        this.usuarioService = usuarioService;
     }
 
-    public Page<TareaResponse> listar(Boolean completada, Prioridad prioridad, Pageable pageable) {
-        return repositorio.filtrar(completada, prioridad, pageable).map(TareaResponse::convertir);
+    public Page<TareaResponse> listar(Long usuarioId, Boolean completada,
+            Prioridad prioridad, Pageable pageable) {
+        return repositorio.filtrar(usuarioId, completada, prioridad, pageable)
+                .map(TareaResponse::convertir);
     }
 
-    public TareaResponse obtener(Long id) {
-        return TareaResponse.convertir(buscar(id));
+    public TareaResponse obtener(Long usuarioId, Long id) {
+        return TareaResponse.convertir(buscar(usuarioId, id));
     }
 
-    public TareaResponse crear(TareaRequest datos) {
-        return guardar(new Tarea(), datos);
+    public TareaResponse crear(Long usuarioId, TareaRequest datos) {
+        Tarea tarea = new Tarea();
+        tarea.setUsuario(usuarioService.buscar(usuarioId));
+        return guardar(tarea, datos);
     }
 
-    public TareaResponse actualizar(Long id, TareaRequest datos) {
-        return guardar(buscar(id), datos);
+    public TareaResponse actualizar(Long usuarioId, Long id, TareaRequest datos) {
+        return guardar(buscar(usuarioId, id), datos);
     }
 
-    public void borrar(Long id) {
-        repositorio.delete(buscar(id));
+    public void borrar(Long usuarioId, Long id) {
+        repositorio.delete(buscar(usuarioId, id));
     }
 
-    private Tarea buscar(Long id) {
-        return repositorio.findById(id)
+    private Tarea buscar(Long usuarioId, Long id) {
+        return repositorio.findByIdAndUsuarioId(id, usuarioId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Tarea no encontrada"));
     }
 
@@ -62,28 +62,5 @@ public class TareaService {
         tarea.setPrioridad(datos.prioridad() == null ? Prioridad.MEDIA : datos.prioridad());
         tarea.setFechaLimite(datos.fechaLimite());
         return TareaResponse.convertir(repositorio.save(tarea));
-    }
-
-    // por usuarios
-
-    public TareaResponse crearPara(Long usuarioId, TareaRequest datos) {
-        Usuario usuario = buscarUsuario(usuarioId);
-        Tarea tarea = new Tarea();
-        tarea.setUsuario(usuario);
-        return guardar(tarea, datos);
-    }
-
-    public List<TareaResponse> listarDe(Long usuarioId, Boolean completada) {
-        buscarUsuario(usuarioId);
-        if (completada == null) {
-            return repositorio.findByUsuarioId(usuarioId).stream().map(TareaResponse::convertir).toList();
-        }
-        return repositorio.findByUsuarioIdAndCompletada(usuarioId, completada).stream().map(TareaResponse::convertir)
-                .toList();
-    }
-
-    private Usuario buscarUsuario(Long id) {
-        return usuarioRepositorio.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario no encontrado"));
     }
 }

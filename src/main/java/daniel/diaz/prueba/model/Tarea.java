@@ -45,7 +45,7 @@ public class Tarea {
     public LocalDateTime getFechaCreacion() { return fechaCreacion; }
 
     // Relaciones
-    @ManyToOne
+    @ManyToOne(optional = false)
     private Usuario usuario;
 
     public void setUsuario(Usuario usuario) { this.usuario = usuario; }
