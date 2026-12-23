@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.security.core.AuthenticationException;
 
 @RestControllerAdvice
 public class ManejadorErrores {
@@ -28,4 +29,10 @@ public class ManejadorErrores {
         return ResponseEntity.status(ex.getStatusCode())
                 .body(Map.of("error", ex.getReason()));
     }
+
+    @ExceptionHandler(AuthenticationException.class)
+public ResponseEntity<Map<String, String>> credenciales(AuthenticationException ex) {
+    return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+            .body(Map.of("error", "Credenciales inválidas"));
+}
 }
