@@ -2,17 +2,17 @@ package daniel.diaz.prueba.service;
 
 import java.util.Locale;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 import daniel.diaz.prueba.dto.LoginRequest;
 import daniel.diaz.prueba.dto.RegistroRequest;
 import daniel.diaz.prueba.dto.TokenResponse;
 import daniel.diaz.prueba.dto.UsuarioResponse;
+import daniel.diaz.prueba.exception.ApiException;
+import daniel.diaz.prueba.exception.CodigoError;
 import daniel.diaz.prueba.model.Usuario;
 import daniel.diaz.prueba.repository.UsuarioRepository;
 
@@ -38,7 +38,7 @@ public class AuthService {
     public UsuarioResponse registrar(RegistroRequest datos) {
         String email = normalizar(datos.email());
         if (usuarios.existsByEmail(email)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "El email ya está registrado");
+            throw new ApiException(CodigoError.EMAIL_DUPLICADO);
         }
         Usuario usuario = new Usuario();
         usuario.setNombre(datos.nombre());

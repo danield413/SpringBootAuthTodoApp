@@ -1,12 +1,12 @@
 package daniel.diaz.prueba.service;
 
 import org.springframework.data.domain.Page;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 import daniel.diaz.prueba.dto.TareaRequest;
 import daniel.diaz.prueba.dto.TareaResponse;
+import daniel.diaz.prueba.exception.ApiException;
+import daniel.diaz.prueba.exception.CodigoError;
 import daniel.diaz.prueba.model.Prioridad;
 import daniel.diaz.prueba.model.Tarea;
 import daniel.diaz.prueba.repository.TareaRepository;
@@ -48,7 +48,7 @@ public class TareaService {
 
     private Tarea buscar(Long usuarioId, Long id) {
         return repositorio.findByIdAndUsuarioId(id, usuarioId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Tarea no encontrada"));
+                .orElseThrow(() -> new ApiException(CodigoError.TAREA_NO_ENCONTRADA));
     }
 
     // Este método privado se encarga de guardar o actualizar una tarea en el

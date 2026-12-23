@@ -2,12 +2,12 @@ package daniel.diaz.prueba.service;
 
 import java.util.List;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 import daniel.diaz.prueba.dto.UsuarioRequest;
 import daniel.diaz.prueba.dto.UsuarioResponse;
+import daniel.diaz.prueba.exception.ApiException;
+import daniel.diaz.prueba.exception.CodigoError;
 import daniel.diaz.prueba.model.Usuario;
 import daniel.diaz.prueba.repository.TareaRepository;
 import daniel.diaz.prueba.repository.UsuarioRepository;
@@ -41,15 +41,14 @@ public class UsuarioService {
     public void borrar(Long id) {
         Usuario usuario = buscar(id);
         if (tareaRepositorio.existsByUsuarioId(id)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT,
-                "No se puede borrar un usuario que tiene tareas");
+            throw new ApiException(CodigoError.USUARIO_CON_TAREAS);
         }
         repositorio.delete(usuario);
     }
 
     public Usuario buscar(Long id) {
-        return repositorio.findById(id).orElseThrow(() ->
-            new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario no encontrado"));
+        return repositorio.findById(id)
+                .orElseThrow(() -> new ApiException(CodigoError.USUARIO_NO_ENCONTRADO));
     }
 
     private UsuarioResponse guardar(Usuario usuario, UsuarioRequest datos) {
